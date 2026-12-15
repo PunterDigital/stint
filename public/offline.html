@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>No connection - Stint</title>
+        <meta name="theme-color" content="#f3f4f8" />
+        <style>
+            /* Self-contained on purpose: nothing else can be loaded when this shows. */
+            :root {
+                --paper: #f3f4f8;
+                --ink: #151827;
+                --soft: #5a6078;
+                --cobalt: #2b48e0;
+                --button: #2b48e0;
+            }
+            :root.dark {
+                --paper: #10121b;
+                --ink: #eceef6;
+                --soft: #a0a7c0;
+                --cobalt: #93a3ff;
+                --button: #4a64f0;
+            }
+            body {
+                margin: 0;
+                min-height: 100vh;
+                min-height: 100svh;
+                display: grid;
+                place-items: center;
+                background: var(--paper);
+                color: var(--ink);
+                font:
+                    400 1rem/1.5 'Instrument Sans',
+                    ui-sans-serif,
+                    system-ui,
+                    sans-serif;
+            }
+            main {
+                width: min(24rem, 100% - 2.5rem);
+                padding: 2.5rem 0;
+            }
+            svg {
+                width: 3rem;
+                color: var(--cobalt);
+            }
+            h1 {
+                margin: 1.5rem 0 0.5rem;
+                font-size: 1.75rem;
+                line-height: 1.15;
+                letter-spacing: -0.02em;
+            }
+            p {
+                margin: 0;
+                color: var(--soft);
+            }
+            button {
+                margin-top: 1.5rem;
+                min-height: 2.75rem;
+                padding: 0 1.25rem;
+                border: 0;
+                border-radius: 0.75rem;
+                background: var(--button);
+                color: #fff;
+                font: inherit;
+                font-weight: 500;
+                cursor: pointer;
+            }
+            button:focus-visible {
+                outline: 3px solid var(--cobalt);
+                outline-offset: 2px;
+            }
+        </style>
+        <script>
+            (function () {
+                var choice = 'system';
+                try {
+                    choice = localStorage.getItem('appearance') || 'system';
+                } catch (e) {}
+                var dark =
+                    choice === 'dark' ||
+                    (choice === 'system' &&
+                        matchMedia('(prefers-color-scheme: dark)').matches);
+                if (dark) {
+                    document.documentElement.classList.add('dark');
+                    document.querySelector('meta[name=theme-color]').content =
+                        '#10121b';
+                }
+            })();
+        </script>
+    </head>
+    <body>
+        <main>
+            <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                <rect
+                    x="2"
+                    y="14.5"
+                    width="28"
+                    height="3"
+                    rx="1.5"
+                    opacity=".4"
+                />
+                <rect x="9" y="9" width="13" height="14" rx="4" />
+            </svg>
+            <h1>No connection</h1>
+            <p>
+                Stint needs one to open. A timer that was running still is. This
+                page opens Stint by itself when you&rsquo;re back online.
+            </p>
+            <button type="button" id="retry">Try again</button>
+        </main>
+        <script>
+            (function () {
+                function reload() {
+                    location.reload();
+                }
+                // "online" only says there is a network, so ask the server before reloading.
+                function check() {
+                    if (document.visibilityState !== 'visible') return;
+                    fetch('/up', { method: 'HEAD', cache: 'no-store' }).then(
+                        function (response) {
+                            if (response.ok) reload();
+                        },
+                        function () {},
+                    );
+                }
+                document
+                    .getElementById('retry')
+                    .addEventListener('click', reload);
+                addEventListener('online', check);
+                document.addEventListener('visibilitychange', check);
+                setInterval(check, 5000);
+            })();
+        </script>
+    </body>
+</html>
