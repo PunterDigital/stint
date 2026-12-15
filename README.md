@@ -13,7 +13,9 @@ guess is a better one.
 - **Works on a phone and a computer** as an installable web app. Start and stop keep working
   when the connection drops, and are sent later.
 
-<!-- Screens: timer (nothing running), timer (running), history. To be added. -->
+| Ready to start | Running | How long things take |
+|---|---|---|
+| ![The timer page with one line to type in, a microphone button, recent tasks and today as a line of blocks](https://raw.githubusercontent.com/PunterDigital/stint/pr-assets/6361/timer.png) | ![The page in the colour of the running task, with a large clock and the time left in the time box](https://raw.githubusercontent.com/PunterDigital/stint/pr-assets/6361/running.png) | ![Each task with its usual time and small bars for its recent goes](https://raw.githubusercontent.com/PunterDigital/stint/pr-assets/6361/how-long.png) |
 
 ## Voice
 
