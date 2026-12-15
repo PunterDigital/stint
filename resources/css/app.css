@@ -1,0 +1,188 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Committed files (OFL): a font fetched at build time can fail a Forge deploy. */
+@font-face {
+    font-family: 'Bricolage Grotesque';
+    src: url('../fonts/bricolage/bricolage-grotesque-latin-wght-normal.woff2')
+        format('woff2');
+    font-weight: 200 800;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Instrument Sans';
+    src: url('../fonts/instrument-sans/instrument-sans-latin-400-normal.woff2')
+        format('woff2');
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Instrument Sans';
+    src: url('../fonts/instrument-sans/instrument-sans-latin-500-normal.woff2')
+        format('woff2');
+    font-weight: 500;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Instrument Sans';
+    src: url('../fonts/instrument-sans/instrument-sans-latin-600-normal.woff2')
+        format('woff2');
+    font-weight: 600;
+    font-display: swap;
+}
+
+@theme inline {
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+    /* Titles and the clock only. Everything else is Instrument Sans. */
+    --font-display:
+        'Bricolage Grotesque', 'Instrument Sans', ui-sans-serif, system-ui,
+        sans-serif;
+
+    /* The colour of one stint, set by toneStyle() from stint/colors.ts. */
+    --color-tone: var(--tone, var(--c-cobalt));
+    --color-tone-text: var(--tone-text, var(--c-cobalt-text));
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+}
+
+:root {
+    /* Cool paper and blue-black ink. The only loud thing is a running stint. */
+    --background: #f3f4f8;
+    --foreground: #151827;
+    --card: #ffffff;
+    --card-foreground: #151827;
+    --popover: #ffffff;
+    --popover-foreground: #151827;
+    --primary: #2b48e0;
+    --primary-foreground: #ffffff;
+    --secondary: #e6e8f0;
+    --secondary-foreground: #151827;
+    --muted: #e9ebf2;
+    --muted-foreground: #5a6078;
+    --accent: #e6e8f0;
+    --accent-foreground: #151827;
+    --destructive: #b8291f;
+    --destructive-foreground: #b8291f;
+    --border: #dadde8;
+    --input: #c5cad9;
+    --ring: #2b48e0;
+    --radius: 0.875rem;
+
+    /* Stint colours: white text on each is at least 4.5:1. */
+    --c-cobalt: #2b48e0;
+    --c-teal: #0b756f;
+    --c-coral: #c23c27;
+    --c-plum: #7735bd;
+    --c-moss: #3c7529;
+    --c-rose: #bd2867;
+    --c-ochre: #8f5b00;
+    --c-slate: #4a5568;
+    /* The same colours as text or thin marks on a card. */
+    --c-cobalt-text: #2b48e0;
+    --c-teal-text: #0b756f;
+    --c-coral-text: #c23c27;
+    --c-plum-text: #7735bd;
+    --c-moss-text: #3c7529;
+    --c-rose-text: #bd2867;
+    --c-ochre-text: #8f5b00;
+    --c-slate-text: #4a5568;
+}
+
+.dark {
+    color-scheme: dark;
+    --background: #10121b;
+    --foreground: #eceef6;
+    --card: #191c29;
+    --card-foreground: #eceef6;
+    --popover: #1f2333;
+    --popover-foreground: #eceef6;
+    --primary: #4a64f0;
+    --primary-foreground: #ffffff;
+    --secondary: #262a3b;
+    --secondary-foreground: #eceef6;
+    --muted: #222637;
+    --muted-foreground: #a0a7c0;
+    --accent: #262a3b;
+    --accent-foreground: #eceef6;
+    --destructive: #c43a2f;
+    --destructive-foreground: #ff9a8f;
+    --border: #2b3044;
+    --input: #3d435b;
+    --ring: #8c9dff;
+
+    --c-cobalt-text: #93a3ff;
+    --c-teal-text: #4fc9bf;
+    --c-coral-text: #ff9481;
+    --c-plum-text: #c79bf5;
+    --c-moss-text: #8fca78;
+    --c-rose-text: #fb8db9;
+    --c-ochre-text: #e0ab4c;
+    --c-slate-text: #a9b4c9;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+@utility clock {
+    /* Every digit sits in its own fixed cell (ClockDigits.vue), so the time never jitters. */
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

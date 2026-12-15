@@ -1,0 +1,253 @@
+{
+    "about": "One spoken or typed line -> title, tags, planned minutes. resources/js/stint/parse.ts and App\\Stints\\TaskParser must both pass every case. Add a case here before changing a rule.",
+    "known_tags": ["admin", "client-work", "deep", "garden-work"],
+    "cases": [
+        {
+            "in": "Write report",
+            "title": "Write report",
+            "tags": [],
+            "minutes": null
+        },
+        {
+            "in": "  write   report  ",
+            "title": "Write report",
+            "tags": [],
+            "minutes": null
+        },
+        {
+            "in": "reply to emails.",
+            "title": "Reply to emails",
+            "tags": [],
+            "minutes": null
+        },
+        {
+            "in": "iPhone backup",
+            "title": "iPhone backup",
+            "tags": [],
+            "minutes": null
+        },
+        {
+            "in": "Write report #admin",
+            "title": "Write report",
+            "tags": ["admin"],
+            "minutes": null
+        },
+        {
+            "in": "#admin write report #Deep",
+            "title": "Write report",
+            "tags": ["admin", "deep"],
+            "minutes": null
+        },
+        {
+            "in": "Write report #client-work #client-work",
+            "title": "Write report",
+            "tags": ["client-work"],
+            "minutes": null
+        },
+        {
+            "in": "Fix bug #1234",
+            "title": "Fix bug #1234",
+            "tags": [],
+            "minutes": null
+        },
+        {
+            "in": "Learn C# basics",
+            "title": "Learn C# basics",
+            "tags": [],
+            "minutes": null
+        },
+        {
+            "in": "Write report hashtag admin",
+            "title": "Write report",
+            "tags": ["admin"],
+            "minutes": null
+        },
+        {
+            "in": "Write report hashtag client work",
+            "title": "Write report",
+            "tags": ["client-work"],
+            "minutes": null
+        },
+        {
+            "in": "Write report hashtag garden",
+            "title": "Write report",
+            "tags": ["garden"],
+            "minutes": null
+        },
+        {
+            "in": "Write report tagged admin",
+            "title": "Write report",
+            "tags": ["admin"],
+            "minutes": null
+        },
+        {
+            "in": "Write report tag admin",
+            "title": "Write report",
+            "tags": ["admin"],
+            "minutes": null
+        },
+        {
+            "in": "Fix tag manager",
+            "title": "Fix tag manager",
+            "tags": [],
+            "minutes": null
+        },
+        {
+            "in": "Check tagged photos",
+            "title": "Check tagged photos",
+            "tags": [],
+            "minutes": null
+        },
+        {
+            "in": "Write report for 30 minutes",
+            "title": "Write report",
+            "tags": [],
+            "minutes": 30
+        },
+        {
+            "in": "Write report for 30 min",
+            "title": "Write report",
+            "tags": [],
+            "minutes": 30
+        },
+        {
+            "in": "Write report for 25m",
+            "title": "Write report",
+            "tags": [],
+            "minutes": 25
+        },
+        {
+            "in": "Write report 25m",
+            "title": "Write report",
+            "tags": [],
+            "minutes": 25
+        },
+        {
+            "in": "Write report for an hour",
+            "title": "Write report",
+            "tags": [],
+            "minutes": 60
+        },
+        {
+            "in": "Write report for 1 hour",
+            "title": "Write report",
+            "tags": [],
+            "minutes": 60
+        },
+        {
+            "in": "Write report for 2 hours",
+            "title": "Write report",
+            "tags": [],
+            "minutes": 120
+        },
+        {
+            "in": "Write report for half an hour",
+            "title": "Write report",
+            "tags": [],
+            "minutes": 30
+        },
+        {
+            "in": "Write report for an hour and a half",
+            "title": "Write report",
+            "tags": [],
+            "minutes": 90
+        },
+        {
+            "in": "Write report for 1 hour 15 minutes",
+            "title": "Write report",
+            "tags": [],
+            "minutes": 75
+        },
+        {
+            "in": "Write report for 1 hour and 15 minutes",
+            "title": "Write report",
+            "tags": [],
+            "minutes": 75
+        },
+        {
+            "in": "Write report for 1h30",
+            "title": "Write report",
+            "tags": [],
+            "minutes": 90
+        },
+        {
+            "in": "Write report for 1.5 hours",
+            "title": "Write report",
+            "tags": [],
+            "minutes": 90
+        },
+        {
+            "in": "Write report for twenty five minutes",
+            "title": "Write report",
+            "tags": [],
+            "minutes": 25
+        },
+        {
+            "in": "Write report for twenty-five minutes",
+            "title": "Write report",
+            "tags": [],
+            "minutes": 25
+        },
+        {
+            "in": "Write report for ten minutes #admin",
+            "title": "Write report",
+            "tags": ["admin"],
+            "minutes": 10
+        },
+        {
+            "in": "Write report #admin for 10 minutes",
+            "title": "Write report",
+            "tags": ["admin"],
+            "minutes": 10
+        },
+        {
+            "in": "Write report hashtag admin for 45 minutes.",
+            "title": "Write report",
+            "tags": ["admin"],
+            "minutes": 45
+        },
+        {
+            "in": "Plan 30 minute workout",
+            "title": "Plan 30 minute workout",
+            "tags": [],
+            "minutes": null
+        },
+        {
+            "in": "Book room for 2 people",
+            "title": "Book room for 2 people",
+            "tags": [],
+            "minutes": null
+        },
+        {
+            "in": "Write report for 0 minutes",
+            "title": "Write report for 0 minutes",
+            "tags": [],
+            "minutes": null
+        },
+        {
+            "in": "Write report for 2000 minutes",
+            "title": "Write report for 2000 minutes",
+            "tags": [],
+            "minutes": null
+        },
+        {
+            "in": "30 minutes",
+            "title": "30 minutes",
+            "tags": [],
+            "minutes": null
+        },
+        {
+            "in": "#admin",
+            "title": "Admin",
+            "tags": ["admin"],
+            "minutes": null
+        },
+        {
+            "in": "#admin for 20 minutes",
+            "title": "Admin",
+            "tags": ["admin"],
+            "minutes": 20
+        },
+        { "in": "", "title": "", "tags": [], "minutes": null }
+    ]
+}
