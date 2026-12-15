@@ -86,6 +86,12 @@ test('the service worker keeps build files and the offline page, nothing else', 
 }) => {
     await page.goto('/');
     await serviceWorkerReady(page);
+    // Caches in front of the server keep /sw.js for months: a new one needs a new address.
+    expect(
+        await page.evaluate(
+            () => navigator.serviceWorker.controller?.scriptURL,
+        ),
+    ).toMatch(/\/sw\.js\?v=[0-9a-f]{12}$/);
     await page.goto('/history');
     await expect(page.getByTestId('stint-row').first()).toBeVisible();
 

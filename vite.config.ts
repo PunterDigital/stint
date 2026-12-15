@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import inertia from '@inertiajs/vite';
 import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
@@ -5,7 +7,16 @@ import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
+// nginx and Cloudflare keep *.js for months, sw.js included. Asked for by its content
+// (pwa.ts), a changed one is a new address that no cache has seen.
+const swVersion = createHash('sha256')
+    .update(readFileSync('public/sw.js'))
+    .update(readFileSync('public/offline.html'))
+    .digest('hex')
+    .slice(0, 12);
+
 export default defineConfig({
+    define: { __SW_VERSION__: JSON.stringify(swVersion) },
     plugins: lazyPlugins(() => [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
