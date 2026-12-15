@@ -53,9 +53,11 @@ export function initPwa(): void {
 
     if (import.meta.env.PROD && 'serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/sw.js').catch(() => {
-                // Private windows may refuse it. Stint works without.
-            });
+            navigator.serviceWorker
+                .register(`/sw.js?v=${__SW_VERSION__}`)
+                .catch(() => {
+                    // Private windows may refuse it. Stint works without.
+                });
         });
     }
 
