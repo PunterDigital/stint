@@ -8,7 +8,7 @@ import { normalizeTitle } from './match';
 import { createLock, createOutbox, stintIdOf } from './outbox';
 import type { Change, KeyValue, Lock, Queued } from './outbox';
 import { MAX_TAGS, tagName } from './parse';
-import { localDay, stintSeconds, toIso } from './time';
+import { currentZoneName, localDay, stintSeconds, toIso } from './time';
 import type {
     HistoryPage,
     KnownTask,
@@ -1284,7 +1284,9 @@ function browserStore(): Engine {
         userId: () => page.props.auth?.user?.id ?? null,
         newId: newUuid,
         deviceTimezone: () =>
-            Intl.DateTimeFormat().resolvedOptions().timeZone ?? '',
+            currentZoneName(
+                Intl.DateTimeFormat().resolvedOptions().timeZone ?? '',
+            ),
         visible: () => document.visibilityState === 'visible',
         onError: (message) => toast.error(message),
         onOtherUser: () => window.location.reload(),

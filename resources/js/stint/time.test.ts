@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 import {
+    currentZoneName,
     addDays,
     dayBounds,
     formatClock,
@@ -177,4 +178,9 @@ describe('datetime-local inputs', () => {
         expect(fromLocalInput('', LONDON)).toBe('');
         expect(fromLocalInput('T09:12', LONDON)).toBe('');
     });
+});
+
+it('currentZoneName translates names the server may not know', () => {
+    expect(currentZoneName('Asia/Calcutta')).toBe('Asia/Kolkata');
+    expect(currentZoneName('Europe/London')).toBe('Europe/London');
 });

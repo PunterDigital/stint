@@ -10,7 +10,8 @@ class TimezoneRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // With the old names too: Chrome still says "Asia/Calcutta".
+            // Old names ("Asia/Calcutta") only count where the system's PHP knows them, which
+            // Ubuntu's doesn't. The client translates them first (currentZoneName in time.ts).
             'timezone' => ['required', 'string', 'max:64', 'timezone:all_with_bc'],
         ];
     }

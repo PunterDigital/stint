@@ -33,13 +33,10 @@ class PagesTest extends StintTestCase
         $this->putJson('/data/timezone', ['timezone' => 'America/New_York'])->assertNoContent();
         $this->assertSame('America/New_York', $this->user->refresh()->timezone);
 
-        // Chrome's name for Asia/Kolkata.
-        $this->putJson('/data/timezone', ['timezone' => 'Asia/Calcutta'])->assertNoContent();
-
         foreach (['Mars/Base', '', '+02:00', ['UTC']] as $wrong) {
             $this->putJson('/data/timezone', ['timezone' => $wrong])->assertUnprocessable();
         }
-        $this->assertSame('Asia/Calcutta', $this->user->refresh()->timezone);
+        $this->assertSame('America/New_York', $this->user->refresh()->timezone);
     }
 
     public function test_a_new_user_starts_in_utc(): void
