@@ -30,6 +30,9 @@ class CreateUserCommandTest extends TestCase
 
         $lines = array_filter(array_map(trim(...), explode("\n", Artisan::output())));
         $this->assertTrue(Hash::check((string) end($lines), User::sole()->password));
+
+        // The console drops a backslash before an angle bracket, so symbols could print wrong.
+        $this->assertMatchesRegularExpression('/^[A-Za-z0-9]{24}$/', (string) end($lines));
     }
 
     public function test_it_changes_nothing_when_something_is_wrong(): void
