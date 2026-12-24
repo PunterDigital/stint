@@ -36,7 +36,7 @@ class CreateUser extends Command
         $input = [
             'name' => trim($name),
             'email' => Str::lower(trim($email)),
-            'password' => $canAsk ? password(label: 'Password', required: true) : Str::password(24),
+            'password' => $canAsk ? password(label: 'Password', required: true) : Str::password(24, symbols: false),
         ];
 
         $validator = Validator::make($input, [
