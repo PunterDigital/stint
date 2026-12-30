@@ -33,6 +33,11 @@ function describe(stint: Stint): string {
         : `${stint.title}, ${from} to ${formatTime(stint.ended_at, timezone.value)}, ${length}`;
 }
 
+/** An hour near the right end stays on the line, also with large text on a phone. */
+function labelLeft(left: number): string {
+    return left > 94 ? `${left}%` : `min(${left}%, 100% - 5ch)`;
+}
+
 const summary = computed(() =>
     layout.value.blocks.length === 0
         ? 'Nothing timed'
@@ -100,7 +105,7 @@ const summary = computed(() =>
                     // The last one is pulled in from the edge, onto its neighbour.
                     'max-sm:hidden': index === layout.labels.length - 2,
                 }"
-                :style="{ left: `${label.left}%` }"
+                :style="{ left: labelLeft(label.left) }"
                 >{{ label.text }}</span
             >
         </div>
