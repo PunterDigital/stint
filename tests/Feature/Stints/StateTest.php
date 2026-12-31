@@ -12,7 +12,7 @@ class StateTest extends StintTestCase
     {
         $this->getJson('/data/state')->assertOk()->assertExactJson([
             'server_now' => '2026-12-15T12:00:00Z', 'timezone' => 'Europe/London',
-            'running' => null, 'today' => [], 'tags' => [], 'known' => [],
+            'running' => null, 'today' => [], 'earlier' => null, 'tags' => [], 'known' => [],
         ]);
     }
 
@@ -73,6 +73,24 @@ class StateTest extends StintTestCase
 
         $this->user->update(['timezone' => 'Pacific/Auckland']);
         $this->getJson('/data/state')->assertJsonPath('today.*.title', ['Last']);
+    }
+
+    public function test_the_last_finished_one_of_before_today(): void
+    {
+        $this->stint('Older', '2026-12-14 09:00:00', '2026-12-14 10:00:00');
+        $last = $this->stint('Read', '2026-12-14 23:30:00', '2026-12-15 00:05:00', ['book']);
+        $this->stint('Walk', '2026-12-15 00:05:00', '2026-12-15 00:20:00');
+        $this->stint('Secret', '2026-12-14 23:45:00', '2026-12-14 23:50:00', [], $this->someoneElse());
+
+        $this->getJson('/data/state')
+            ->assertJsonPath('earlier.id', $last->id)
+            ->assertJsonPath('earlier.ended_at', '2026-12-15T00:05:00Z')
+            ->assertJsonPath('earlier.tags', ['book']);
+
+        $last->update(['ended_at' => null]);
+        $this->getJson('/data/state')
+            ->assertJsonPath('running.id', $last->id)
+            ->assertJsonPath('earlier.title', 'Older');
     }
 
     public function test_a_long_history_stays_fast(): void

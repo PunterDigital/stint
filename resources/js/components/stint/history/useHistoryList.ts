@@ -277,6 +277,10 @@ export function useHistoryList(query: ComputedRef<HistoryQuery>): {
         // The store is the newest truth there is, also without a connection.
         store.today.value.forEach(put);
 
+        if (store.earlier.value) {
+            put(store.earlier.value);
+        }
+
         if (store.running.value) {
             put(store.running.value);
         }

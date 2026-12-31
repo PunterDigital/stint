@@ -22,7 +22,7 @@ final class StatePresenter
         private readonly Tags $tags,
     ) {}
 
-    /** @return array{server_now: string, timezone: string, running: StintJson|null, today: list<StintJson>, tags: list<TagJson>, known: list<KnownTask>} */
+    /** @return array{server_now: string, timezone: string, running: StintJson|null, today: list<StintJson>, earlier: StintJson|null, tags: list<TagJson>, known: list<KnownTask>} */
     public function state(User $user): array
     {
         $days = new LocalDays($user->timezone);
@@ -34,12 +34,17 @@ final class StatePresenter
             ->where('started_at', '<', $days->end($today))
             ->latest('started_at')->latest('id')
             ->get();
+        $earlier = $user->stints()->with('tags')->whereNotNull('ended_at')
+            ->where('started_at', '<', $days->start($today))
+            ->latest('started_at')->latest('id')
+            ->first();
 
         return [
             'server_now' => Moment::iso(Moment::now()),
             'timezone' => $user->timezone,
             'running' => $running === null ? null : self::stint($running),
             'today' => self::stints($stints),
+            'earlier' => $earlier === null ? null : self::stint($earlier),
             'tags' => $this->tags($user),
             'known' => $this->knownTasks->of($user),
         ];

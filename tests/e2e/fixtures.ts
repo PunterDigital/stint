@@ -80,6 +80,74 @@ export const test = base.extend<{
     ],
 });
 
+// Zones without summer time, from eleven hours behind UTC to twelve ahead of it.
+const ZONES = [
+    'Pacific/Pago_Pago',
+    'Pacific/Honolulu',
+    'Pacific/Gambier',
+    'Pacific/Pitcairn',
+    'America/Phoenix',
+    'America/Costa_Rica',
+    'America/Panama',
+    'America/Puerto_Rico',
+    'America/Sao_Paulo',
+    'America/Noronha',
+    'Atlantic/Cape_Verde',
+    'UTC',
+    'Africa/Lagos',
+    'Africa/Johannesburg',
+    'Asia/Riyadh',
+    'Asia/Dubai',
+    'Asia/Tashkent',
+    'Asia/Dhaka',
+    'Asia/Bangkok',
+    'Asia/Singapore',
+    'Asia/Tokyo',
+    'Australia/Brisbane',
+    'Pacific/Guadalcanal',
+    'Pacific/Tarawa',
+];
+
+/**
+ * A place where it's this hour now. The page follows the server's clock, so a test about
+ * midnight goes to where it is midnight instead of moving the browser's clock.
+ */
+export function placeWhereItIs(hour: number): string {
+    const ahead = (hour - new Date().getUTCHours() + 24) % 24;
+
+    return ZONES[(ahead > 12 ? ahead - 24 : ahead) + 11];
+}
+
+/** Tell the server where the browser is, as the page itself only does after it has loaded. */
+export async function livesIn(page: Page, timezone: string): Promise<void> {
+    const answer = await page.request.put('/data/timezone', {
+        headers: SAME_SITE,
+        data: { timezone },
+    });
+    expect(answer.status(), await answer.text()).toBe(204);
+}
+
+/** Start something at the server, this many minutes ago, before the page is opened. */
+export async function startedEarlier(
+    page: Page,
+    title: string,
+    minutesAgo: number,
+): Promise<void> {
+    const at = new Date(Date.now() - minutesAgo * 60_000).toISOString();
+    const answer = await page.request.post('/data/stints/start', {
+        headers: SAME_SITE,
+        data: {
+            id: crypto.randomUUID(),
+            title,
+            tags: [],
+            started_at: `${at.slice(0, 19)}Z`,
+            planned_minutes: null,
+            source: 'web',
+        },
+    });
+    expect(answer.status(), await answer.text()).toBe(201);
+}
+
 /** What the microphone hears next. */
 export async function hears(page: Page, phrase: string): Promise<void> {
     const set = (words: string) => {
