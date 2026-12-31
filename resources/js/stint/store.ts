@@ -168,9 +168,20 @@ const byName = (a: Tag, b: Tag): number =>
     a.name < b.name ? -1 : Number(a.name > b.name);
 
 const find = (state: StintState, id: string): Stint | null =>
-    state.running?.id === id
-        ? state.running
-        : (state.today.find((s) => s.id === id) ?? null);
+    [state.running, ...state.today, state.earlier].find((s) => s?.id === id) ??
+    null;
+
+/** The last of these that has finished. */
+const lastFinished = (stints: (Stint | null | undefined)[]): Stint | null =>
+    stints.reduce<Stint | null>(
+        (last, s) =>
+            s &&
+            s.ended_at !== null &&
+            (!last || s.started_at > last.started_at)
+                ? s
+                : last,
+        null,
+    );
 
 type Patch = Extract<Change, { do: 'update' }>['patch'];
 
@@ -201,10 +212,16 @@ function put(
     makeTags(state, stint.tags);
     state.today = state.today.filter((s) => s.id !== stint.id);
 
+    if (state.earlier?.id === stint.id) {
+        state.earlier = null;
+    }
+
     if (localDay(stint.started_at, state.timezone) === today) {
         state.today = [...state.today, stint].sort((a, b) =>
             b.started_at.localeCompare(a.started_at),
         );
+    } else {
+        state.earlier = lastFinished([state.earlier, stint]);
     }
 
     if (stint.ended_at === null) {
@@ -254,6 +271,10 @@ function take(edit: Edit, stint: Stint): void {
     }
 
     state.today = state.today.filter((s) => s.id !== stint.id);
+
+    if (state.earlier?.id === stint.id) {
+        state.earlier = null;
+    }
 
     if (state.running?.id === stint.id) {
         state.running = null;
@@ -393,6 +414,7 @@ const EMPTY: StintState = {
     timezone: 'UTC',
     running: null,
     today: [],
+    earlier: null,
     tags: [],
     known: [],
 };
@@ -513,12 +535,16 @@ export function createStore(deps: StoreDeps): Engine {
             at,
         );
         const today = localDay(toIso(at), next.timezone);
+        const isToday = (s: Stint): boolean =>
+            localDay(s.started_at, next.timezone) === today;
 
         view.value = {
             ...next,
-            today: next.today.filter(
-                (s) => localDay(s.started_at, next.timezone) === today,
-            ),
+            today: next.today.filter(isToday),
+            earlier: lastFinished([
+                next.earlier,
+                ...next.today.filter((s) => !isToday(s)),
+            ]),
         };
         shownDay = today;
         pending.value = outbox.list().length;
@@ -931,6 +957,7 @@ export function createStore(deps: StoreDeps): Engine {
             tags,
             running: base.running && swap(base.running),
             today: base.today.map(swap),
+            earlier: base.earlier && swap(base.earlier),
             known: base.known.map(swap),
         };
         // An answer that's still on its way may have the old names: these would come back.
@@ -947,6 +974,7 @@ export function createStore(deps: StoreDeps): Engine {
     return {
         running: computed(() => view.value.running),
         today: computed(() => view.value.today),
+        earlier: computed(() => view.value.earlier),
         tags: computed(() => view.value.tags),
         known: computed(() => view.value.known),
         timezone: computed(() => view.value.timezone),

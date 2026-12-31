@@ -1,10 +1,13 @@
 import {
     expect,
     hears,
+    livesIn,
     notice,
+    placeWhereItIs,
     runningTitle,
     saved,
     startByTyping,
+    startedEarlier,
     test,
 } from './fixtures';
 
@@ -90,41 +93,53 @@ test('Ctrl+Z in a field with text is the field’s own', async ({ page }) => {
     await expect(notice(page, 'Stopped Read the letter')).toBeVisible();
 });
 
-test('moving a start back moves the end of the one before it', async ({
-    page,
-}) => {
-    await page.goto('/');
-    await startByTyping(page, 'peel the potatoes');
-    await page.getByTestId('started-earlier').click();
-    await page.getByTestId('earlier-15').click();
-    await startByTyping(page, 'cook the soup');
-    await page.getByTestId('started-earlier').click();
-    await page.getByTestId('earlier-10').click();
-    await expect(notice(page, 'Peel the potatoes now ends at')).toBeVisible();
-    await saved(page);
+// The one before it can be in today's list or be yesterday's, so both hours are tried whatever
+// time it is here. One that began 80 minutes ago began yesterday until twenty past one.
+for (const { when, hour } of [
+    { when: 'around noon', hour: 12 },
+    { when: 'just after midnight', hour: 0 },
+]) {
+    test.describe(when, () => {
+        const place = placeWhereItIs(hour);
+        test.use({ timezoneId: place });
 
-    const row = (title: string) =>
-        page.getByTestId('stint-row').filter({ hasText: title });
-    const toHistory = () =>
-        page
-            .getByRole('navigation', { name: 'Main' })
-            .filter({ visible: true })
-            .getByRole('link', { name: 'History' })
-            .click();
-    await toHistory();
-    await expect(row('Peel the potatoes')).toContainText('5 min');
-    await expect(row('Cook the soup')).toContainText('10 min');
+        test('moving a start back moves the end of the one before it', async ({
+            page,
+        }) => {
+            await livesIn(page, place);
+            await startedEarlier(page, 'peel the potatoes', 80);
+            await page.goto('/');
+            await expect(runningTitle(page)).toContainText('peel the potatoes');
+            await startByTyping(page, 'cook the soup');
+            await page.getByTestId('started-earlier').click();
+            await page.getByTestId('earlier-10').click();
+            await expect(
+                notice(page, 'peel the potatoes now ends at'),
+            ).toBeVisible();
+            await saved(page);
 
-    // One Undo for both.
-    await notice(page, 'Peel the potatoes now ends at')
-        .getByRole('button', undo)
-        .click();
-    await expect(row('Peel the potatoes')).toContainText('15 min');
-    await expect(row('Cook the soup')).toContainText('under 1 min');
-    await saved(page);
-    await page.reload();
-    await expect(row('Peel the potatoes')).toContainText('15 min');
-});
+            const row = (title: string) =>
+                page.getByTestId('stint-row').filter({ hasText: title });
+            await page
+                .getByRole('navigation', { name: 'Main' })
+                .filter({ visible: true })
+                .getByRole('link', { name: 'History' })
+                .click();
+            await expect(row('peel the potatoes')).toContainText('1 h 10');
+            await expect(row('Cook the soup')).toContainText('10 min');
+
+            // One Undo for both.
+            await notice(page, 'peel the potatoes now ends at')
+                .getByRole('button', undo)
+                .click();
+            await expect(row('peel the potatoes')).toContainText('1 h 20');
+            await expect(row('Cook the soup')).toContainText('under 1 min');
+            await saved(page);
+            await page.reload();
+            await expect(row('peel the potatoes')).toContainText('1 h 20');
+        });
+    });
+}
 
 test('the editor closes at once, and a refusal can be edited', async ({
     page,

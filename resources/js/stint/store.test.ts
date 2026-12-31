@@ -54,6 +54,7 @@ const state = (over: Partial<StintState> = {}): StintState => ({
     timezone: 'Europe/London',
     running: null,
     today: [],
+    earlier: null,
     tags: [],
     known: [],
     ...over,
@@ -103,6 +104,12 @@ class FakeServer {
             today: [...this.stints.values()]
                 .filter((s) => s.started_at.startsWith(this.now().slice(0, 10)))
                 .sort((a, b) => b.started_at.localeCompare(a.started_at)),
+            earlier:
+                [...this.stints.values()]
+                    .filter((s) => s.ended_at !== null)
+                    .filter((s) => s.started_at < this.now().slice(0, 10))
+                    .sort((a, b) => b.started_at.localeCompare(a.started_at))
+                    .at(0) ?? null,
             tags: [...this.tags],
             known: this.known,
         });
@@ -596,6 +603,70 @@ describe('hydrate', () => {
     });
 });
 
+describe('the last one of yesterday', () => {
+    const yesterday = stint({
+        title: 'Read',
+        started_at: '2026-12-14T23:30:00Z',
+    });
+
+    it('is kept when a start ends it, and can be changed', async () => {
+        const { store, server } = setup();
+        server.stints.set('a', yesterday);
+        store.hydrate(server.state());
+        expect(store.earlier.value).toBeNull();
+
+        const started = store.start({ title: 'Walk' });
+        const ended = { ...yesterday, ended_at: started.started_at };
+        expect(store.today.value.map((s) => s.title)).toEqual(['Walk']);
+        expect(store.earlier.value).toEqual(ended);
+        await pass(5_000);
+        expect(store.earlier.value).toEqual(ended);
+
+        // Moved back without a connection, and back again.
+        server.online = false;
+        void store.update('a', { ended_at: '2026-12-15T09:50:00Z' });
+        expect(store.earlier.value?.ended_at).toBe('2026-12-15T09:50:00Z');
+        void store.update('a', { ended_at: started.started_at });
+        expect(store.earlier.value).toEqual(ended);
+
+        server.online = true;
+        await pass(120_000);
+        expect(store.earlier.value).toEqual(ended);
+    });
+
+    it('comes with the page, and goes when it is deleted or runs again', async () => {
+        const { store, server } = setup();
+        const ended = { ...yesterday, ended_at: '2026-12-15T00:10:00Z' };
+        server.stints.set('a', ended);
+        store.hydrate(server.state());
+        expect(store.earlier.value).toEqual(ended);
+
+        void store.remove(ended);
+        expect(store.earlier.value).toBeNull();
+        void store.restore({ ...ended, ended_at: null });
+        expect(store.earlier.value).toBeNull();
+        expect(store.running.value?.id).toBe('a');
+        await pass(5_000);
+    });
+
+    it('is taken from today when midnight passes', async () => {
+        vi.setSystemTime(Date.parse('2026-12-15T23:55:00Z'));
+        const { store, server } = setup();
+        store.hydrate(server.state());
+        store.start({ title: 'Read' });
+        await pass(60_000);
+        const walk = store.start({ title: 'Walk' });
+        await pass(10 * 60_000);
+
+        expect(store.today.value).toEqual([]);
+        expect(store.running.value?.title).toBe('Walk');
+        expect(store.earlier.value).toMatchObject({
+            title: 'Read',
+            ended_at: walk.started_at,
+        });
+    });
+});
+
 describe('carry on', () => {
     const yesterday = stint({ started_at: '2026-12-14T23:30:00Z' });
 
@@ -722,6 +793,15 @@ describe('carry on', () => {
         server.stints.set(
             'a',
             stint({ ...yesterday, ended_at: '2026-12-15T09:40:00Z' }),
+        );
+        // A later one, so that the page doesn't come with 'a'.
+        server.stints.set(
+            'b',
+            stint({
+                id: 'b',
+                started_at: '2026-12-14T23:40:00Z',
+                ended_at: '2026-12-14T23:50:00Z',
+            }),
         );
         store.hydrate(server.state());
 

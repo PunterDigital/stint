@@ -49,6 +49,8 @@ export type StintState = {
     running: Stint | null;
     /** Finished and running stints that started today, newest first. */
     today: Stint[];
+    /** The last finished stint that started before today: what ran up to a start after midnight. */
+    earlier: Stint | null;
     tags: Tag[];
     /** Most recently used first, at most 200. */
     known: KnownTask[];
@@ -93,6 +95,7 @@ export type HistoryQuery = {
 export type StintStore = {
     running: Readonly<Ref<Stint | null>>;
     today: Readonly<Ref<Stint[]>>;
+    earlier: Readonly<Ref<Stint | null>>;
     tags: Readonly<Ref<Tag[]>>;
     known: Readonly<Ref<KnownTask[]>>;
     timezone: Readonly<Ref<string>>;

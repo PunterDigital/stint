@@ -75,6 +75,9 @@ JSON shapes are the types in `resources/js/stint/types.ts`. Errors are 422 `{mes
 | `DELETE /data/tags/{id}`      | → `{tags}` (stints keep existing, without the tag)                                                                                                             |
 | `PUT /data/timezone`          | `{timezone}` → 204                                                                                                                                             |
 
+`StintState.earlier` is the last finished stint that started before today: just after midnight it's
+the one that a new start took over from.
+
 Every signed-in Inertia page also gets the state as the shared prop `stint`.
 Pages: `/` (`Timer.vue`, name `home`), `/history` (`History.vue`, name `history.index`),
 `/history/export` (CSV, name `history.export`), `/settings/*`.

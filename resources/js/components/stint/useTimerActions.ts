@@ -142,8 +142,10 @@ export function useTimerActions() {
             return;
         }
 
-        const previous = store.today.value.find(
+        // Just after midnight the one before it is yesterday's.
+        const previous = [...store.today.value, store.earlier.value].find(
             (stint) =>
+                stint &&
                 stint.id !== current.id &&
                 stint.ended_at === current.started_at,
         );
