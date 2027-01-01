@@ -28,9 +28,25 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
-        // Runs after the token check, so there is always a token here.
-        RateLimiter::for('widget', fn (Request $request): Limit => Limit::perMinute(60)
-            ->by('widget-token:'.($request->user()?->currentAccessToken()->getKey() ?? $request->ip())));
+        $this->configureRateLimiting();
+    }
+
+    private function configureRateLimiting(): void
+    {
+        $account = fn (Request $request): string => 'user:'.($request->user()?->getAuthIdentifier() ?? $request->ip());
+
+        // Runs after the token check, so there is always a token here. Asking what runs is free,
+        // so a widget that refreshes itself all day keeps working.
+        RateLimiter::for('widget', fn (Request $request): array => [
+            Limit::perMinute(config()->integer('stint.limits.widget_per_minute'))
+                ->by('widget-token:'.($request->user()?->currentAccessToken()->getKey() ?? $request->ip())),
+            ...($request->isMethod('GET') ? [] : [
+                Limit::perDay(config()->integer('stint.limits.widget_changes_per_day'))->by('day|'.$account($request)),
+            ]),
+        ]);
+
+        RateLimiter::for('data', fn (Request $request): Limit => Limit::perMinute(config()->integer('stint.limits.data_per_minute'))->by($account($request)));
+        RateLimiter::for('export', fn (Request $request): Limit => Limit::perMinute(config()->integer('stint.limits.exports_per_minute'))->by($account($request)));
     }
 
     /**

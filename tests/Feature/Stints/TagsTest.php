@@ -30,6 +30,18 @@ class TagsTest extends StintTestCase
         );
     }
 
+    public function test_with_three_hundred_tags_a_stint_is_saved_without_its_new_one(): void
+    {
+        Tag::factory()->for($this->someoneElse())->create();
+        $rows = array_map(fn (int $i): array => ['user_id' => $this->user->id, 'name' => "t$i", 'color' => 'teal'], range(1, 299));
+        Tag::query()->insert($rows);
+
+        $this->postJson('/data/stints/start', $this->body(['tags' => ['last']]))->assertCreated()->assertJsonPath('stint.tags', ['last']);
+        $this->postJson('/data/stints/start', $this->body(['tags' => ['one-more', 't7']]))->assertCreated()->assertJsonPath('stint.tags', ['t7']);
+
+        $this->assertSame(300, $this->user->tags()->count());
+    }
+
     public function test_renaming_and_recolouring(): void
     {
         $stint = $this->stint('Emails', '2026-12-15 10:00:00', '2026-12-15 10:30:00', ['admin']);

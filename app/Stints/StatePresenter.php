@@ -17,6 +17,9 @@ use App\Models\User;
  */
 final class StatePresenter
 {
+    /** More than one a minute for eight hours. */
+    private const int MAX_TODAY = 500;
+
     public function __construct(
         private readonly KnownTasks $knownTasks,
         private readonly Tags $tags,
@@ -33,6 +36,7 @@ final class StatePresenter
             ->where('started_at', '>=', $days->start($today))
             ->where('started_at', '<', $days->end($today))
             ->latest('started_at')->latest('id')
+            ->limit(self::MAX_TODAY)
             ->get();
         $earlier = $user->stints()->with('tags')->whereNotNull('ended_at')
             ->where('started_at', '<', $days->start($today))

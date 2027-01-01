@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\DB;
 
 final class Tags
 {
+    private const int MAX_TAGS = 300;
+
     /** @return Collection<int, Tag> */
     public function of(User $user): Collection
     {
@@ -18,7 +20,8 @@ final class Tags
 
     /**
      * The ids for these names, making the tags that don't exist yet. Call it with the user's
-     * row locked (Tracker does), or two devices could make the same tag at once.
+     * row locked (Tracker does), or two devices could make the same tag at once. With MAX_TAGS
+     * tags, new ones are left out: the stint matters more than its tag.
      *
      * @param  list<string>  $names  cleaned by TagName
      * @return list<int>
@@ -34,6 +37,10 @@ final class Tags
 
         foreach ($names as $name) {
             $tag = $tags->firstWhere('name', $name);
+
+            if ($tag === null && $tags->count() >= self::MAX_TAGS) {
+                continue;
+            }
 
             if ($tag === null) {
                 $tag = $user->tags()->create(['name' => $name, 'color' => $this->leastUsedColor($tags)]);
