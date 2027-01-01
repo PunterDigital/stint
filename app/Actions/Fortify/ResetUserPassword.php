@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use App\Auth\Credentials;
 use App\Concerns\PasswordValidationRules;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
@@ -22,9 +23,6 @@ class ResetUserPassword implements ResetsUserPasswords
             'password' => $this->passwordRules(),
         ])->validate();
 
-        $user->forceFill([
-            'password' => $input['password'],
-        ])->save();
-        $user->tokens()->delete();
+        Credentials::changePassword($user, $input['password']);
     }
 }

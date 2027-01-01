@@ -76,6 +76,21 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_the_browser_history_is_encrypted_and_ends_with_the_visit(): void
+    {
+        $user = User::factory()->create();
+
+        $page = $this->actingAs($user)->get('/')->inertiaPage();
+        $this->assertTrue($page['encryptHistory']);
+        $this->assertArrayNotHasKey('clearHistory', $page);
+
+        $this->post('/logout');
+        $this->assertTrue($this->get('/login')->inertiaPage()['clearHistory']);
+
+        $this->actingAs($user)->delete('/settings/profile', ['password' => 'password'])->assertRedirect('/');
+        $this->assertTrue($this->get('/login')->inertiaPage()['clearHistory']);
+    }
+
     public function test_users_are_rate_limited()
     {
         $user = User::factory()->create();

@@ -29,6 +29,13 @@ test('a widget token starts the timer from outside, until it is removed', async 
         `Bearer ${token}`,
     );
 
+    // The browser's own history doesn't keep it.
+    await page.reload();
+    await expect(
+        page.getByTestId('token').filter({ hasText: name }),
+    ).toHaveCount(1);
+    await expect(page.getByTestId('new-token')).toHaveCount(0);
+
     // A widget has no cookies, only its token.
     const widget = await playwright.request.newContext({
         baseURL,

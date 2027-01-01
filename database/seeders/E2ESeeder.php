@@ -16,5 +16,7 @@ class E2ESeeder extends Seeder
 
         $this->history($this->person('Robin Example', 'e2e@example.com', 'Europe/London'), 42, $endOfYesterday, 6361);
         $this->history($this->person('Other Person', 'other@example.com', 'America/New_York'), 4, $endOfYesterday, 7);
+        // Deletes the account (auth.spec.ts).
+        $this->history($this->person('Leaving Person', 'leaving@example.com', 'Europe/London'), 2, $endOfYesterday, 11);
     }
 }

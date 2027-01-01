@@ -107,6 +107,28 @@ class PasswordResetTest extends TestCase
         $this->assertSame($known->headers->get('Location'), $unknown->headers->get('Location'));
     }
 
+    public function test_a_link_that_does_not_work_gets_one_answer(): void
+    {
+        $user = User::factory()->create();
+
+        foreach ([$user->email, 'nobody@example.com'] as $email) {
+            $this->from('/reset-password/x')->post('/reset-password', [
+                'token' => 'x', 'email' => $email, 'password' => 'new-password', 'password_confirmation' => 'new-password',
+            ])->assertRedirect('/reset-password/x')->assertSessionHasErrors(['email' => trans('passwords.token')]);
+        }
+    }
+
+    public function test_new_passwords_are_limited_per_address(): void
+    {
+        $form = ['token' => 'x', 'password' => 'new-password', 'password_confirmation' => 'new-password'];
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/reset-password', [...$form, 'email' => "a$i@example.com"])->assertSessionHasErrors(['email' => trans('passwords.token')]);
+        }
+
+        $this->post('/reset-password', [...$form, 'email' => 'b@example.com'])->assertSessionHasErrors(['email' => 'Too many attempts. Try again in 1 min.']);
+    }
+
     public function test_reset_mails_are_limited_per_address(): void
     {
         Notification::fake();

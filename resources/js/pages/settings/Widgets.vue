@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import Heading from '@/components/Heading.vue';
 import CopyField from '@/components/settings/CopyField.vue';
 import InstallApp from '@/components/settings/InstallApp.vue';
@@ -16,8 +16,10 @@ import VoiceHelp from '@/components/settings/VoiceHelp.vue';
 defineProps<{
     tokens: WidgetToken[];
     apiUrl: string;
-    newToken: string | null;
 }>();
+
+const page = usePage();
+const newToken = computed(() => page.flash.newToken ?? null);
 
 const devices = [
     { value: 'iphone', label: 'iPhone' },

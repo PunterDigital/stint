@@ -27,6 +27,24 @@ test('logging out closes the app behind you', async ({ page }) => {
     await page.getByTestId('log-out').click();
     await expect(page).toHaveURL(/\/login$/);
 
+    await page.goBack();
+    await expect(page).toHaveURL(/\/login$/);
     await page.goto('/history');
     await expect(page).toHaveURL(/\/login$/);
+});
+
+test('deleting the account closes the app behind you', async ({ page }) => {
+    await logIn(page, 'leaving@example.com');
+    await page.goto('/settings/profile');
+    await page.getByTestId('delete-user-button').click();
+    await page.getByLabel('Password', { exact: true }).fill('password');
+    await page.getByTestId('confirm-delete-user-button').click();
+    await expect(page).toHaveURL(/\/login$/);
+
+    await page.getByLabel('Email address').fill('leaving@example.com');
+    await page.getByLabel('Password', { exact: true }).fill('password');
+    await page.getByRole('button', { name: 'Log in', exact: true }).click();
+    await expect(
+        page.getByRole('alert').filter({ hasText: 'credentials' }),
+    ).toBeVisible();
 });

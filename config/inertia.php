@@ -67,4 +67,19 @@ return [
 
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Browser history
+    |--------------------------------------------------------------------------
+    |
+    | Encrypted, with a key that goes at log out (App\Http\Responses\LogoutResponse).
+    |
+    */
+
+    'history' => [
+
+        'encrypt' => true,
+
+    ],
+
 ];
