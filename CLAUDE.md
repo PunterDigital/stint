@@ -84,6 +84,9 @@ Account: `e2e@example.com` / `password`, with six weeks of history up to yesterd
   responses, which breaks E2E. Use an extra ini dir with `memory_limit=-1`, `display_errors=stderr`,
   `error_reporting=E_ALL & ~E_DEPRECATED`:
   `export PHP_INI_SCAN_DIR="/opt/homebrew/etc/php/8.5/conf.d:<that dir>"`.
+- New package versions wait 7 days (`.npmrc`, `policy.cooldown` in `composer.json`, Dependabot). CI checks
+  `composer.lock` with `scripts/package-age.php`, which also says how to let a named security fix through.
+  Composer 2.11 or newer keeps to it while updating.
 - `composer.json` pins the platform to PHP 8.4.1: don't let an update need more than the server has.
 - `vite` is an alias of Vite+'s core. Bump it, `overrides.vite` and `vite-plus` together
   (`npm view vite-plus@<v> dependencies.vite`). TypeScript stays below 7 (vue-tsc).
