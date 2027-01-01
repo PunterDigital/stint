@@ -25,7 +25,7 @@
         "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.9.3",
-        "phpunit/phpunit": "^12.5.23"
+        "phpunit/phpunit": "^13.5"
     },
     "autoload": {
         "psr-4": {
@@ -105,12 +105,20 @@
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
-        "allow-plugins": {
-            "pestphp/pest-plugin": true,
-            "php-http/discovery": true
-        },
+        "allow-plugins": {},
         "platform": {
             "php": "8.4.1"
+        },
+        "policy": {
+            "cooldown": {
+                "period": "7 days",
+                "ignore": {
+                    "spomky-labs/cbor-php": {
+                        "constraint": "3.5.2",
+                        "reason": "Security update GHSA-g5f9-xc77-6mhq"
+                    }
+                }
+            }
         }
     },
     "minimum-stability": "stable",
