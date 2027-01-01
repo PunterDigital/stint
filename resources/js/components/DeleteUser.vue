@@ -17,8 +17,16 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { login } from '@/routes';
+import { clearAppCaches } from '@/stint/pwa';
 
 const passwordInput = useTemplateRef('passwordInput');
+
+function gone() {
+    clearAppCaches();
+    // A full page load, so nothing of this account stays in memory.
+    window.location.replace(login.url());
+}
 </script>
 
 <template>
@@ -46,6 +54,7 @@ const passwordInput = useTemplateRef('passwordInput');
                     class="space-y-6"
                     v-slot="{ errors, processing, reset, clearErrors }"
                     @error="() => passwordInput?.focus()"
+                    @success="gone"
                 >
                     <DialogHeader>
                         <DialogTitle>Delete your account?</DialogTitle>

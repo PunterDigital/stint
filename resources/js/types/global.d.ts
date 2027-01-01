@@ -29,6 +29,11 @@ declare module '@inertiajs/core' {
             stint: StintState | null;
             [key: string]: unknown;
         };
+        flashDataType: {
+            toast?: FlashToast;
+            /** A widget token just made, shown once. */
+            newToken?: string;
+        };
     }
 }
 

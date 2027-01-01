@@ -22,8 +22,13 @@ class WidgetTokenController extends Controller
 
     public function index(Request $request, #[CurrentUser] User $user): Response
     {
-        // Shown once. Not a flash message: a background request could use that up first.
+        // Shown once. Flash data goes with this answer only and isn't kept in the browser's history.
+        // It is flashed here, not in store(): a background request in between could use it up.
         $newToken = $request->session()->pull('new_widget_token');
+
+        if (is_string($newToken)) {
+            Inertia::flash('newToken', Crypt::decryptString($newToken));
+        }
 
         return Inertia::render('settings/Widgets', [
             'tokens' => $user->tokens()->latest('id')->get()->map(fn (PersonalAccessToken $token): array => [
@@ -33,7 +38,6 @@ class WidgetTokenController extends Controller
                 'created_at' => Moment::iso($token->created_at ?? now()),
             ])->values()->all(),
             'apiUrl' => url('/api'),
-            'newToken' => is_string($newToken) ? Crypt::decryptString($newToken) : null,
         ]);
     }
 

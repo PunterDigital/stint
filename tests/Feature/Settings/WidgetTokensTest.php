@@ -29,13 +29,14 @@ class WidgetTokensTest extends TestCase
                 ->has('tokens', 1)
                 ->where('tokens.0.name', 'iPhone')->where('tokens.0.last_used_at', null)->where('tokens.0.created_at', '2026-12-15T12:00:00Z')
                 ->missing('tokens.0.token')
-                ->where('newToken', function (string $value) use (&$token): bool {
-                    $token = $value;
+                ->missing('newToken');
 
-                    return str_contains($value, '|stint_');
-                });
+            // Flash data: it isn't part of the page that the browser's history keeps.
+            $token = $page->toArray()['flash']['newToken'] ?? null;
         });
-        $this->get('/settings/widgets')->assertInertia(fn (Assert $page) => $page->where('newToken', null));
+        $this->assertStringContainsString('|stint_', (string) $token);
+        $this->assertStringNotContainsString('stint_', json_encode(session()->all(), JSON_THROW_ON_ERROR));
+        $this->get('/settings/widgets')->assertInertia(fn (Assert $page) => $page->missingFlash('newToken'));
 
         $this->assertSame(['widget'], PersonalAccessToken::sole()->abilities);
         $this->app['auth']->forgetGuards();
