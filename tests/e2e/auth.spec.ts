@@ -1,4 +1,4 @@
-import { expect, logIn, test } from './fixtures';
+import { confirmPassword, expect, logIn, test } from './fixtures';
 
 // Log-ins are limited to five a minute per account: the one that logs out uses its own account.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -31,6 +31,13 @@ test('logging out closes the app behind you', async ({ page }) => {
     await expect(page).toHaveURL(/\/login$/);
     await page.goto('/history');
     await expect(page).toHaveURL(/\/login$/);
+});
+
+test('the widgets page asks who you are, once', async ({ page }) => {
+    await logIn(page, 'other@example.com');
+    await confirmPassword(page);
+    await page.goto('/settings/security');
+    await expect(page).toHaveURL(/\/settings\/security$/);
 });
 
 test('deleting the account closes the app behind you', async ({ page }) => {

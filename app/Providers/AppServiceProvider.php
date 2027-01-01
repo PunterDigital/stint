@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Auth\SecurityLog;
+use App\Auth\UnusedTokens;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -10,6 +12,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,6 +33,13 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
 
         $this->configureRateLimiting();
+
+        SecurityLog::listen();
+
+        // Also refused here, so the rule holds on a server where the daily clean-up doesn't run.
+        Sanctum::authenticateAccessTokensUsing(
+            fn (PersonalAccessToken $token, bool $valid): bool => $valid && ! UnusedTokens::includes($token),
+        );
     }
 
     private function configureRateLimiting(): void

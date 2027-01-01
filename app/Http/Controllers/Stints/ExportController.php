@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Stints;
 
+use App\Auth\SecurityLog;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Stints\HistoryRequest;
 use App\Models\Stint;
@@ -16,6 +17,7 @@ class ExportController extends Controller
     public function __invoke(HistoryRequest $request): StreamedResponse
     {
         $user = $request->owner();
+        SecurityLog::write('history exported', $user);
         $stints = $request->filter()->stints($user)
             ->whereNotNull('ended_at')
             ->oldest('started_at')->oldest('id');

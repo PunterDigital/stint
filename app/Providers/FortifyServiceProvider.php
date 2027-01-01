@@ -8,8 +8,10 @@ use App\Auth\CurrentPasswordLimit;
 use App\Auth\Registration;
 use App\Http\Responses\LogoutResponse;
 use App\Http\Responses\NeutralPasswordResetResponse;
+use Illuminate\Auth\Events\Lockout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\PasswordBroker;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -103,7 +105,12 @@ class FortifyServiceProvider extends ServiceProvider
             $name = $request->input(Fortify::username());
             $throttleKey = Str::transliterate(Str::lower(is_string($name) ? $name : '').'|'.$request->ip());
 
-            return Limit::perMinute(5)->by($throttleKey);
+            // Fortify fires this event only when it counts the tries itself.
+            return Limit::perMinute(5)->by($throttleKey)->response(function (Request $request, array $headers): never {
+                event(new Lockout($request));
+
+                throw new ThrottleRequestsException('Too Many Attempts.', headers: $headers);
+            });
         });
 
         RateLimiter::for(CurrentPasswordLimit::NAME, CurrentPasswordLimit::for(...));
