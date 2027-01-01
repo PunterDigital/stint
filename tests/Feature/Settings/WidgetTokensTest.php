@@ -12,9 +12,59 @@ class WidgetTokensTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_the_page_and_a_new_token_ask_for_the_password_first(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('mine', ['widget']);
+        $this->actingAs($user);
+
+        $this->get('/settings/widgets')->assertRedirect('/user/confirm-password');
+        $this->post('/settings/widgets', ['name' => 'iPhone'])->assertRedirect('/user/confirm-password');
+        $this->assertSame(1, $user->tokens()->count());
+
+        $this->post('/user/confirm-password', ['password' => 'password'])->assertSessionHasNoErrors();
+        $this->get('/settings/widgets')->assertOk();
+
+        // A widget in use never gets asked.
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/now', ['Authorization' => 'Bearer '.$token->plainTextToken])->assertOk();
+    }
+
+    public function test_a_token_ends_after_six_months_without_use(): void
+    {
+        $this->travelTo('2027-08-31 12:00:00');
+        $user = User::factory()->create();
+        $make = function (string $name, string $made, ?string $used) use ($user): string {
+            $token = $user->createToken($name, ['widget']);
+            $token->accessToken->forceFill(['created_at' => $made, 'last_used_at' => $used])->save();
+
+            return $token->plainTextToken;
+        };
+        $ask = function (string $token) {
+            $this->app['auth']->forgetGuards();
+
+            return $this->getJson('/api/now', ['Authorization' => 'Bearer '.$token]);
+        };
+        $old = $make('old, in use', '2026-12-15 12:00:00', '2027-02-28 12:00:01');
+        $never = $make('new, never used', '2027-02-28 12:00:01', null);
+        $unused = $make('unused', '2026-12-15 12:00:00', '2027-02-28 11:59:59');
+        $neverOld = $make('old, never used', '2027-02-28 11:59:59', null);
+
+        $ask($unused)->assertUnauthorized();
+        $ask($neverOld)->assertUnauthorized();
+        $this->artisan('app:remove-unused-tokens')->assertSuccessful();
+        $this->assertSame(['new, never used', 'old, in use'], $user->tokens()->orderBy('name')->pluck('name')->all());
+
+        $ask($old)->assertOk();
+        $ask($never)->assertOk();
+        $this->travel(5)->months();
+        $ask($old)->assertOk();
+    }
+
     public function test_a_new_token_is_shown_once_and_works(): void
     {
         $this->travelTo('2026-12-15 12:00:00');
+        $this->withSession(['auth.password_confirmed_at' => now()->getTimestamp()]);
         $user = User::factory()->create();
 
         $this->actingAs($user)->post('/settings/widgets', ['name' => 'iPhone'])->assertRedirect('/settings/widgets');
@@ -47,6 +97,7 @@ class WidgetTokensTest extends TestCase
 
     public function test_a_name_is_needed_and_ten_is_the_most(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]);
         $user = User::factory()->create();
         $this->actingAs($user);
 

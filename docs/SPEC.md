@@ -99,7 +99,8 @@ For an iPhone or Mac Shortcuts widget, an Android HTTP button, or a script. Ever
 | `GET /api/now`                                           | `{message, running, title, tags, color, started_at, elapsed_seconds, planned_minutes, typical_seconds}` |
 
 60 requests a minute per token, and 1000 starts and stops a day per account. Tokens are made in Settings → Widgets, shown once, at most 10.
-A new password removes them.
+A new password removes them. The page and a new token ask for the password or a passkey first. A token ends
+after six months without use: it's refused at once, and removed daily (`app:remove-unused-tokens`, needs the scheduler).
 
 ## Accounts
 
@@ -107,6 +108,8 @@ A new password removes them.
   minute per account. New passwords through an emailed link: five a minute per IP address.
 - A link that doesn't work gets one answer, whatever the reason. Links end with the address they were sent to,
   and old ones are cleared daily (`auth:clear-resets`, needs the scheduler).
+- Sign-ins and account changes go to `storage/logs/security-<date>.log` (`App\Auth\SecurityLog`), kept for 14 days:
+  the time, what happened, the account's id and the IP address, and nothing else.
 - The app answers only on the hosts in `config/stint.php`, APP_URL's and localhost.
 - The browser's history is encrypted; logging out or deleting the account starts a new one.
 

@@ -20,6 +20,17 @@ const SAME_SITE = {
 
 type Stint = { id: string; title: string; started_at: string };
 
+/** Security and Widgets ask once per session: this opens them for the rest of it. */
+export async function confirmPassword(page: Page): Promise<void> {
+    await page.goto('/settings/widgets');
+    await expect(
+        page.getByRole('heading', { name: 'Is it you?' }),
+    ).toBeVisible();
+    await page.getByLabel('Password', { exact: true }).fill('password');
+    await page.getByTestId('confirm-password-button').click();
+    await expect(page).toHaveURL(/\/settings\/widgets$/);
+}
+
 /** E2ESeeder's stints have version 5 ids, everything made by a test has another version. */
 const isSeeded = (stint: Stint) => stint.id[14] === '5';
 
@@ -54,7 +65,11 @@ export const test = base.extend<{
             const errors: string[] = [];
             const allowed: RegExp[] = [];
             page.on('console', (message) => {
-                if (message.type() === 'error') {
+                // What the script policy would refuse is reported as information only.
+                if (
+                    message.type() === 'error' ||
+                    message.text().includes('Content Security Policy')
+                ) {
                     errors.push(message.text());
                 }
             });

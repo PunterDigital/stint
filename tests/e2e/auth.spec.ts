@@ -1,4 +1,4 @@
-import { expect, logIn, test } from './fixtures';
+import { confirmPassword, expect, logIn, test } from './fixtures';
 
 // Log-ins are limited to five a minute per account: the one that logs out uses its own account.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -24,13 +24,29 @@ test('a visitor gets the log-in page, with no way to sign up', async ({
 test('logging out closes the app behind you', async ({ page }) => {
     await logIn(page, 'other@example.com');
     await page.goto('/settings/profile');
+    // Logging out ends with a fresh load of the log-in page: going back counts from there.
+    const loaded = page.waitForEvent('load');
     await page.getByTestId('log-out').click();
+    await loaded;
     await expect(page).toHaveURL(/\/login$/);
 
+    // The log-in page comes up. The address can still be the old one, until the next load.
     await page.goBack();
+    await expect(
+        page.getByRole('heading', { name: 'Say it, start it.' }),
+    ).toBeVisible();
+    await expect(page.getByTestId('log-out')).toHaveCount(0);
+    await page.reload();
     await expect(page).toHaveURL(/\/login$/);
     await page.goto('/history');
     await expect(page).toHaveURL(/\/login$/);
+});
+
+test('the widgets page asks who you are, once', async ({ page }) => {
+    await logIn(page, 'other@example.com');
+    await confirmPassword(page);
+    await page.goto('/settings/security');
+    await expect(page).toHaveURL(/\/settings\/security$/);
 });
 
 test('deleting the account closes the app behind you', async ({ page }) => {

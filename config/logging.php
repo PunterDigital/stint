@@ -73,6 +73,14 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Sign-ins and account changes (App\Auth\SecurityLog). Its lines hold IP addresses.
+        'security' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/security.log'),
+            'level' => 'info',
+            'max_files' => 14,
+        ],
+
         'monthly' => [
             'driver' => 'monthly',
             'path' => storage_path('logs/laravel.log'),

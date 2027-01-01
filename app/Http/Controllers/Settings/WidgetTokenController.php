@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Auth\SecurityLog;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\StoreWidgetTokenRequest;
 use App\Models\User;
@@ -53,6 +54,8 @@ class WidgetTokenController extends Controller
             return $user->createToken($request->string('name')->toString(), ['widget'])->plainTextToken;
         });
 
+        SecurityLog::write('widget token made', $user);
+
         // The database keeps only a hash of the token; sessions shouldn't hold it readable either.
         $request->session()->put('new_widget_token', Crypt::encryptString($token));
 
@@ -62,6 +65,7 @@ class WidgetTokenController extends Controller
     public function destroy(#[CurrentUser] User $user, int $token): RedirectResponse
     {
         $user->tokens()->whereKey($token)->firstOrFail()->delete();
+        SecurityLog::write('widget token removed', $user);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Token removed. Widgets that use it stop working.']);
 

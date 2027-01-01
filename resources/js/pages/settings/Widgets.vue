@@ -298,7 +298,7 @@ const device = ref<Device>(here);
     <section v-if="tokens.length" class="space-y-5">
         <Heading
             title="Your tokens"
-            description="One per device, so you can remove a lost phone without touching the rest."
+            description="One per device, so you can remove a lost phone without touching the rest. A token ends after six months without use."
         />
         <TokenList :tokens="tokens" />
     </section>

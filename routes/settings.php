@@ -29,8 +29,8 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('throttle:'.CurrentPasswordLimit::NAME)
         ->name('user-password.update');
 
-    Route::get('settings/widgets', [WidgetTokenController::class, 'index'])->name('widgets.index');
-    Route::post('settings/widgets', [WidgetTokenController::class, 'store'])->middleware('throttle:10,1')->name('widgets.store');
+    Route::get('settings/widgets', [WidgetTokenController::class, 'index'])->middleware(RequirePassword::class)->name('widgets.index');
+    Route::post('settings/widgets', [WidgetTokenController::class, 'store'])->middleware([RequirePassword::class, 'throttle:10,1'])->name('widgets.store');
     Route::delete('settings/widgets/{token}', [WidgetTokenController::class, 'destroy'])->whereNumber('token')->name('widgets.destroy');
 
     // The tags come with every page (the shared `stint` prop); changes go to /data/tags.

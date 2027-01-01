@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Auth\Credentials;
+use App\Auth\SecurityLog;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
@@ -34,6 +35,10 @@ class ProfileController extends Controller
         $request->user()->fill($request->safe()->only(['name', 'email']));
         Credentials::saveProfile($request->user());
 
+        if ($request->user()->wasChanged('email')) {
+            SecurityLog::write('email address changed', $request->user());
+        }
+
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
 
         return to_route('profile.edit');
@@ -49,6 +54,7 @@ class ProfileController extends Controller
         Auth::logout();
 
         Credentials::delete($user);
+        SecurityLog::write('account deleted', $user);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

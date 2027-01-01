@@ -17,7 +17,8 @@ import { edit as settings } from '@/routes/profile';
 defineOptions({
     layout: {
         title: 'Is it you?',
-        description: 'Security settings ask for your password once more.',
+        description:
+            'Security and widget settings ask for your password once more.',
     },
 });
 </script>
