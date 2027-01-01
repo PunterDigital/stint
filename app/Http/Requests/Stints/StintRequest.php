@@ -82,7 +82,7 @@ abstract class StintRequest extends FormRequest
     }
 
     /** @return list<string> */
-    protected function tagNames(): array
+    public function tagNames(): array
     {
         return TagName::list((array) $this->input('tags', []));
     }

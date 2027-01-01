@@ -75,14 +75,26 @@ class FakeServer {
     delay = 50;
     calls: string[] = [];
     refuse: ((call: string) => ApiError | null) | null = null;
+    maxTags = 300;
 
     now = (): string => toIso(Date.now() + this.skew);
     running = (): Stint | null =>
         [...this.stints.values()].find((s) => s.ended_at === null) ?? null;
 
-    private save(s: Stint): Stint {
+    /** With maxTags tags, new ones are left out. */
+    private leftOut: string[] = [];
+
+    private save(asked: Stint): Stint {
+        const has = (name: string) => this.tags.some((t) => t.name === name);
+        const room = this.maxTags - this.tags.length;
+        this.leftOut = asked.tags.filter((n) => !has(n)).slice(room);
+        const s = {
+            ...asked,
+            tags: asked.tags.filter((n) => !this.leftOut.includes(n)),
+        };
+
         for (const name of s.tags) {
-            if (!this.tags.some((t) => t.name === name)) {
+            if (!has(name)) {
                 this.tags.push({
                     id: this.tags.length + 1,
                     name,
@@ -260,7 +272,13 @@ class FakeServer {
                 throw error;
             }
 
-            const data = this.handle(method, path, body) as T;
+            this.leftOut = [];
+            const answer = this.handle(method, path, body);
+            const data = (
+                this.leftOut.length
+                    ? { ...(answer as object), tags_left_out: this.leftOut }
+                    : answer
+            ) as T;
             const at = Date.parse(this.now());
             await pause();
 
@@ -921,6 +939,36 @@ describe('a page from the back/forward cache', () => {
         expect(store.start({ title: 'Now' }).started_at).toBe(
             '2026-12-15T10:30:00Z',
         );
+    });
+});
+
+describe('with no room for another tag', () => {
+    const message =
+        'You have 300 tags already, so garden wasn’t added. Remove a tag first, in Settings.';
+
+    it('a start is saved without the new tag, and says so once', async () => {
+        const { store, server, onError } = setup();
+        server.tags = [{ id: 1, name: 'deep', color: 'plum' }];
+        server.maxTags = 1;
+        store.hydrate(server.state());
+        store.start({ title: 'Weeding', tags: ['deep', 'garden'] });
+        await pass();
+
+        expect(store.running.value?.tags).toEqual(['deep']);
+        expect(onError.mock.calls).toEqual([[message]]);
+    });
+
+    it('so does a change to an older one', async () => {
+        const { store, server, onError } = setup();
+        server.tags = [{ id: 1, name: 'deep', color: 'plum' }];
+        server.maxTags = 1;
+        server.stints.set('a', stint({ ended_at: '2026-12-15T09:30:00Z' }));
+        store.hydrate(server.state());
+        void store.update('a', { tags: ['garden'] });
+        await pass();
+
+        expect(server.stints.get('a')?.tags).toEqual([]);
+        expect(onError.mock.calls).toEqual([[message]]);
     });
 });
 

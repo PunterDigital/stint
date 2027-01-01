@@ -36,8 +36,17 @@ class TagsTest extends StintTestCase
         $rows = array_map(fn (int $i): array => ['user_id' => $this->user->id, 'name' => "t$i", 'color' => 'teal'], range(1, 299));
         Tag::query()->insert($rows);
 
-        $this->postJson('/data/stints/start', $this->body(['tags' => ['last']]))->assertCreated()->assertJsonPath('stint.tags', ['last']);
-        $this->postJson('/data/stints/start', $this->body(['tags' => ['one-more', 't7']]))->assertCreated()->assertJsonPath('stint.tags', ['t7']);
+        $this->postJson('/data/stints/start', $this->body(['tags' => ['last']]))->assertCreated()->assertJsonPath('stint.tags', ['last'])->assertJsonMissingPath('tags_left_out');
+        $full = $this->body(['tags' => ['one-more', 't7']]);
+        $this->postJson('/data/stints/start', $full)->assertCreated()->assertJsonPath('stint.tags', ['t7'])->assertJsonPath('tags_left_out', ['one-more']);
+        // The same start again, sent after a lost answer: it isn't said twice.
+        $this->postJson('/data/stints/start', $full)->assertOk()->assertJsonMissingPath('tags_left_out');
+
+        $this->patchJson("/data/stints/{$full['id']}", ['tags' => ['t8', 'another']])->assertOk()
+            ->assertJsonPath('stint.tags', ['t8'])->assertJsonPath('tags_left_out', ['another']);
+        $this->patchJson("/data/stints/{$full['id']}", ['title' => 'Same tags'])->assertOk()->assertJsonMissingPath('tags_left_out');
+        $this->postJson('/data/stints', $this->body(['tags' => ['third'], 'started_at' => '2026-12-14T10:00:00Z', 'ended_at' => '2026-12-14T10:30:00Z']))
+            ->assertCreated()->assertJsonPath('tags_left_out', ['third']);
 
         $this->assertSame(300, $this->user->tags()->count());
     }

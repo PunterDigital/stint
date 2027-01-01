@@ -79,7 +79,8 @@ JSON shapes are the types in `resources/js/stint/types.ts`. Errors are 422 `{mes
 the one that a new start took over from.
 
 `StintState.today` has the newest 500 stints at most. An account has 300 tags at most: after that, new
-tags are left out and the stint is saved without them. `/data` takes 300 requests a minute per account;
+tags are left out, the stint is saved without them, and the answer names them in `tags_left_out` so the
+app can say it. `/data` takes 300 requests a minute per account;
 after a 429 the app keeps its changes and sends them later. The export: ten a minute.
 
 Every signed-in Inertia page also gets the state as the shared prop `stint`.
