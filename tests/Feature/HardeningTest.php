@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\TrustedHosts;
 use App\Models\User;
+use App\Support\ClientNetwork;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -79,6 +80,42 @@ class HardeningTest extends TestCase
             'HTTP_X_FORWARDED_PROTO' => 'https',
             'HTTP_X_FORWARDED_HOST' => 'evil.example',
         ])->assertExactJson(['ip' => $ip, 'secure' => $secure, 'host' => 'localhost']);
+    }
+
+    /** Cloudflare names the visitor in a header of its own; without it, the entry it added last counts. */
+    #[TestWith(['162.158.1.20', '203.0.113.7', '203.0.113.7', '203.0.113.7'])]
+    #[TestWith(['162.158.1.20', '203.0.113.7', '192.0.2.66, 2a06:98c0:3600::103', '203.0.113.7'])]
+    #[TestWith(['162.158.1.20', '203.0.113.7', 'nonsense', '203.0.113.7'])]
+    #[TestWith(['2606:4700:10::ac43:1', '2001:db8::7', '192.0.2.66', '2001:db8::7'])]
+    #[TestWith(['162.158.1.20', null, '192.0.2.66, 2a06:98c0:3600::103', '2a06:98c0:3600::103'])]
+    #[TestWith(['198.51.100.9', '203.0.113.7', '203.0.113.6', '198.51.100.9'])]
+    public function test_the_address_cloudflare_names_counts(string $from, ?string $named, string $list, string $ip): void
+    {
+        Route::get('/_test/ip', fn (Request $request) => ['ip' => $request->ip()]);
+
+        $this->call('GET', '/_test/ip', server: array_filter([
+            'REMOTE_ADDR' => $from,
+            'HTTP_X_FORWARDED_FOR' => $list,
+            'HTTP_CF_CONNECTING_IP' => $named,
+        ]))->assertExactJson(['ip' => $ip]);
+    }
+
+    public function test_limits_count_an_ipv6_network_as_one_visitor(): void
+    {
+        $this->assertSame('2001:db8:1:2::/64', ClientNetwork::of('2001:0DB8:0001:0002:aaaa::1'));
+        $this->assertSame('192.0.2.1', ClientNetwork::of('::ffff:192.0.2.1'));
+        $this->assertSame('192.0.2.1', ClientNetwork::of('192.0.2.1'));
+        $this->assertSame('', ClientNetwork::of(null));
+
+        $signIn = fn (string $address) => $this->withServerVariables(['REMOTE_ADDR' => $address])
+            ->postJson('/login', ['email' => 'nobody@example.com', 'password' => 'not-the-password']);
+
+        for ($i = 1; $i <= 5; $i++) {
+            $signIn("2001:db8:1:2::{$i}")->assertUnprocessable();
+        }
+
+        $signIn('2001:db8:1:2:ffff::1')->assertTooManyRequests();
+        $signIn('2001:db8:1:3::1')->assertUnprocessable();
     }
 
     /** Laravel checks the host only outside tests, so this one says it is the live site. */
