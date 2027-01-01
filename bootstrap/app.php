@@ -6,6 +6,7 @@ use App\Http\Middleware\RefuseClosedRegistration;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\ThrottleAccountRequests;
 use App\Http\Middleware\WidgetAnswers;
+use App\Http\TrustedHosts;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -22,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustHosts(at: TrustedHosts::patterns(...), subdomains: false);
+
         // Cloudflare's ranges are in config/trustedproxy.php: $request->ip() is the visitor,
         // not a Cloudflare edge, for every per-IP limit.
         $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);

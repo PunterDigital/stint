@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\TrustedHosts;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -55,6 +56,42 @@ class HardeningTest extends TestCase
             'HTTP_X_FORWARDED_PROTO' => 'https',
             'HTTP_X_FORWARDED_HOST' => 'evil.example',
         ])->assertExactJson(['ip' => $ip, 'secure' => $secure, 'host' => 'localhost']);
+    }
+
+    /** Laravel checks the host only outside tests, so this one says it is the live site. */
+    #[TestWith(['stint.shaypunter.co.uk', true])]
+    #[TestWith(['STINT.shaypunter.co.uk', true])]
+    #[TestWith(['localhost', true])]
+    #[TestWith(['from-app-url.example', true])]
+    #[TestWith(['evil.example', false])]
+    #[TestWith(['a.stint.shaypunter.co.uk', false])]
+    #[TestWith(['stint.shaypunter.co.uk.evil.example', false])]
+    #[TestWith(['stintxshaypunter.co.uk', false])]
+    public function test_only_our_own_hosts_are_answered(string $host, bool $ours): void
+    {
+        config(['app.url' => 'http://from-app-url.example:8000']);
+        $this->app['env'] = 'production';
+
+        try {
+            foreach (['/login', '/up', '/version', '/no-such-page'] as $path) {
+                $answer = $this->get("https://{$host}{$path}");
+                $this->assertSame(! $ours, $answer->status() === 400, $path);
+
+                if ($ours) {
+                    $this->assertHeaders($answer);
+                }
+            }
+        } finally {
+            Request::setTrustedHosts([]);
+        }
+    }
+
+    public function test_a_wrong_app_url_does_not_take_the_live_site_down(): void
+    {
+        foreach (['', 'not a url', 'http://localhost'] as $url) {
+            config(['app.url' => $url]);
+            $this->assertContains('^stint\.shaypunter\.co\.uk$', TrustedHosts::patterns());
+        }
     }
 
     /** SQLite takes a name of any length; MySQL stops the migration half way over 64. */
