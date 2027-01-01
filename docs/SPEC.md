@@ -113,6 +113,10 @@ after six months without use: it's refused at once, and removed daily (`app:remo
   and old ones are cleared daily (`auth:clear-resets`, needs the scheduler).
 - Sign-ins and account changes go to `storage/logs/security-<date>.log` (`App\Auth\SecurityLog`), kept for 14 days:
   the time, what happened, the account's id and the IP address, and nothing else.
+- The account's owner gets an email about a new password, about a new address (to the old one), and after 20
+  failed sign-ins in an hour, once a day at most (`App\Auth\AccountMail`).
+- With `SENTRY_LARAVEL_DSN` set, server errors go to Sentry: the kind of error, the place in the code, the page
+  and the browser. `App\Support\SentryScrubber` takes out the rest. Without it nothing is sent.
 - The app answers only on the hosts in `config/stint.php`, APP_URL's and localhost.
 - The browser's history is encrypted; logging out or deleting the account starts a new one.
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Auth\AccountMail;
 use App\Auth\Credentials;
 use App\Auth\SecurityLog;
 use App\Http\Controllers\Controller;
@@ -32,11 +33,13 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
+        $oldAddress = $request->user()->email;
         $request->user()->fill($request->safe()->only(['name', 'email']));
         Credentials::saveProfile($request->user());
 
         if ($request->user()->wasChanged('email')) {
             SecurityLog::write('email address changed', $request->user());
+            AccountMail::addressChanged($request->user(), $oldAddress);
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
