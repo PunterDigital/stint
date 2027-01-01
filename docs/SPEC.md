@@ -79,7 +79,8 @@ JSON shapes are the types in `resources/js/stint/types.ts`. Errors are 422 `{mes
 the one that a new start took over from.
 
 `StintState.today` has the newest 500 stints at most. An account has 300 tags at most: after that, new
-tags are left out and the stint is saved without them. `/data` takes 300 requests a minute per account;
+tags are left out, the stint is saved without them, and the answer names them in `tags_left_out` so the
+app can say it. `/data` takes 300 requests a minute per account;
 after a 429 the app keeps its changes and sends them later. The export: ten a minute.
 
 Every signed-in Inertia page also gets the state as the shared prop `stint`.
@@ -106,6 +107,8 @@ after six months without use: it's refused at once, and removed daily (`app:remo
 
 - Forms that ask for the current password (new address, new password, delete, "is it you?") share six tries a
   minute per account. New passwords through an emailed link: five a minute per IP address.
+- The visitor's address is the one Cloudflare names (`VisitorAddressFromCloudflare`). Limits per address use
+  `App\Support\ClientNetwork`, which counts an IPv6 /64 as one visitor.
 - A link that doesn't work gets one answer, whatever the reason. Links end with the address they were sent to,
   and old ones are cleared daily (`auth:clear-resets`, needs the scheduler).
 - Sign-ins and account changes go to `storage/logs/security-<date>.log` (`App\Auth\SecurityLog`), kept for 14 days:

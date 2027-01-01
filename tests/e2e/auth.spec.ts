@@ -30,8 +30,8 @@ test('logging out closes the app behind you', async ({ page }) => {
     await loaded;
     await expect(page).toHaveURL(/\/login$/);
 
-    // The log-in page comes up. The address can still be the old one, until the next load.
     await page.goBack();
+    await expect(page).toHaveURL(/\/login$/);
     await expect(
         page.getByRole('heading', { name: 'Say it, start it.' }),
     ).toBeVisible();

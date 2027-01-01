@@ -584,12 +584,24 @@ export function createStore(deps: StoreDeps): Engine {
 
     // --- Saving ---
 
+    /** The stint is saved, but an account has room for 300 tags (SPEC). */
+    function tellLeftOut(names: string[] | undefined): void {
+        if (names?.length) {
+            deps.onError(
+                `You have 300 tags already, so ${names.join(', ')} wasn’t added. Remove a tag first, in Settings.`,
+            );
+        }
+    }
+
+    type Kept = { stint: Stint; tags_left_out?: string[] };
+
     async function send(change: Change): Promise<Answer> {
         if (change.do === 'start') {
             const { stint } = change;
             const { data, at } = await api.request<{
                 stint: Stint;
                 stopped: Stint | null;
+                tags_left_out?: string[];
             }>('POST', '/data/stints/start', {
                 id: stint.id,
                 title: stint.title,
@@ -598,6 +610,7 @@ export function createStore(deps: StoreDeps): Engine {
                 started_at: stint.started_at,
                 source: stint.source,
             });
+            tellLeftOut(data.tags_left_out);
 
             return {
                 done: [
@@ -630,22 +643,17 @@ export function createStore(deps: StoreDeps): Engine {
         }
 
         const { data, at } = await (change.do === 'stop'
-            ? api.request<{ stint: Stint }>(
-                  'POST',
-                  `/data/stints/${change.id}/stop`,
-                  { ended_at: change.ended_at },
-              )
+            ? api.request<Kept>('POST', `/data/stints/${change.id}/stop`, {
+                  ended_at: change.ended_at,
+              })
             : change.do === 'update'
-              ? api.request<{ stint: Stint }>(
+              ? api.request<Kept>(
                     'PATCH',
                     `/data/stints/${change.id}`,
                     change.patch,
                 )
-              : api.request<{ stint: Stint }>(
-                    'POST',
-                    '/data/stints',
-                    change.stint,
-                ));
+              : api.request<Kept>('POST', '/data/stints', change.stint));
+        tellLeftOut(data.tags_left_out);
 
         return { done: [{ do: 'add', stint: data.stint }], at };
     }

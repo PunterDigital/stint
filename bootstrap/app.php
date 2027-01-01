@@ -5,6 +5,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RefuseClosedRegistration;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\ThrottleAccountRequests;
+use App\Http\Middleware\VisitorAddressFromCloudflare;
 use App\Http\Middleware\WidgetAnswers;
 use App\Http\TrustedHosts;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -27,6 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Cloudflare's ranges are in config/trustedproxy.php: $request->ip() is the visitor,
         // not a Cloudflare edge, for every per-IP limit.
+        // The address is the one Cloudflare names itself, so this runs before TrustProxies.
+        $middleware->prepend(VisitorAddressFromCloudflare::class);
         $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
 
         $middleware->append(SecurityHeaders::class);

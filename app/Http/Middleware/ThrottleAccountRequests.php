@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Auth\TooManyAttempts;
+use App\Support\ClientNetwork;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -39,7 +40,7 @@ class ThrottleAccountRequests
             return $next($request);
         }
 
-        $key = 'account|'.$request->route()?->getName().'|'.$request->ip();
+        $key = 'account|'.$request->route()?->getName().'|'.ClientNetwork::of($request->ip());
 
         if (RateLimiter::tooManyAttempts($key, $max)) {
             throw ValidationException::withMessages(['email' => TooManyAttempts::message(RateLimiter::availableIn($key))]);

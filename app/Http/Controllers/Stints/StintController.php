@@ -8,6 +8,7 @@ use App\Http\Requests\Stints\StartStintRequest;
 use App\Http\Requests\Stints\StopStintRequest;
 use App\Http\Requests\Stints\StoreStintRequest;
 use App\Http\Requests\Stints\UpdateStintRequest;
+use App\Models\Stint;
 use App\Models\User;
 use App\Stints\StatePresenter;
 use App\Stints\Tracker;
@@ -49,7 +50,10 @@ class StintController extends Controller
     {
         $saved = $this->tracker->store($request->owner(), $request->stint());
 
-        return response()->json(['stint' => StatePresenter::stint($saved->stint)], $saved->created ? 201 : 200);
+        return response()->json([
+            'stint' => StatePresenter::stint($saved->stint),
+            ...$this->leftOut($saved->created ? $request->tagNames() : [], $saved->stint),
+        ], $saved->created ? 201 : 200);
     }
 
     public function start(StartStintRequest $request): JsonResponse
@@ -59,6 +63,7 @@ class StintController extends Controller
         return response()->json([
             'stint' => StatePresenter::stint($saved->stint),
             'stopped' => $saved->stopped === null ? null : StatePresenter::stint($saved->stopped),
+            ...$this->leftOut($saved->created ? $request->tagNames() : [], $saved->stint),
         ], $saved->created ? 201 : 200);
     }
 
@@ -71,9 +76,13 @@ class StintController extends Controller
 
     public function update(UpdateStintRequest $request, string $stint): JsonResponse
     {
-        $updated = $this->tracker->update($request->owner(), Str::lower($stint), $request->changes());
+        $changes = $request->changes();
+        $updated = $this->tracker->update($request->owner(), Str::lower($stint), $changes);
 
-        return response()->json(['stint' => StatePresenter::stint($updated)]);
+        return response()->json([
+            'stint' => StatePresenter::stint($updated),
+            ...$this->leftOut($changes['tags'] ?? [], $updated),
+        ]);
     }
 
     public function destroy(#[CurrentUser] User $user, string $stint): Response
@@ -81,5 +90,18 @@ class StintController extends Controller
         $this->tracker->delete($user, Str::lower($stint));
 
         return response()->noContent();
+    }
+
+    /**
+     * The new tags that found no room (Tags::MAX_TAGS), so the app can say so.
+     *
+     * @param  list<string>  $asked
+     * @return array{tags_left_out?: list<string>}
+     */
+    private function leftOut(array $asked, Stint $stint): array
+    {
+        $missing = array_values(array_diff($asked, $stint->tags->pluck('name')->all()));
+
+        return $missing === [] ? [] : ['tags_left_out' => $missing];
     }
 }
