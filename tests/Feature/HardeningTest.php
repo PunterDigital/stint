@@ -21,6 +21,10 @@ class HardeningTest extends TestCase
     {
         $response->assertHeader('Strict-Transport-Security', 'max-age=31536000');
         $response->assertHeader('Content-Security-Policy', SecurityHeaders::CONTENT_SECURITY_POLICY);
+        $this->assertMatchesRegularExpression(
+            "/^script-src 'self' 'nonce-[A-Za-z0-9]{40}'; connect-src 'self'; form-action 'self'$/",
+            (string) $response->headers->get('Content-Security-Policy-Report-Only'),
+        );
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
         $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->assertHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), payment=(), usb=()');
@@ -39,6 +43,25 @@ class HardeningTest extends TestCase
         $this->assertHeaders($this->get('/')->assertOk());
         $this->assertHeaders($this->get('/data/state')->assertOk());
         $this->assertHeaders($this->get('/history/export')->assertOk());
+    }
+
+    public function test_every_script_that_runs_carries_the_nonce_of_its_own_answer(): void
+    {
+        $nonces = [];
+
+        foreach ([1, 2] as $visit) {
+            $page = $this->get('/login')->assertOk();
+            preg_match("/'nonce-(\w+)'/", (string) $page->headers->get('Content-Security-Policy-Report-Only'), $policy);
+            preg_match_all('/<script\b(?![^>]*application\/json)[^>]*>/', (string) $page->getContent(), $scripts);
+
+            $this->assertNotEmpty($scripts[0]);
+            foreach ($scripts[0] as $script) {
+                $this->assertStringContainsString('nonce="'.$policy[1].'"', $script);
+            }
+            $nonces[] = $policy[1];
+        }
+
+        $this->assertNotSame($nonces[0], $nonces[1]);
     }
 
     /** Only Cloudflare may say who the visitor is; anyone else's headers are ignored. */

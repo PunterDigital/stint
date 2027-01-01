@@ -11,7 +11,7 @@
         <meta name="description" content="Say it, start it. See how long things really take you.">
 
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             (function() {
                 const appearance = '{{ $appearance ?? "system" }}';
 
