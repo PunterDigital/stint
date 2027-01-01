@@ -62,6 +62,45 @@ test('start and stop keep working offline and are sent later', async ({
     );
 });
 
+test('changes the server is too busy for are sent again, in order', async ({
+    page,
+    allowConsole,
+}) => {
+    allowConsole(/429/);
+    await page.goto('/');
+    await expect(page.getByTestId('task-input')).toBeVisible();
+
+    let refused = 0;
+    await page.route('**/data/stints/**', async (route) => {
+        if (route.request().method() !== 'GET' && refused < 2) {
+            refused += 1;
+            await route.fulfill({
+                status: 429,
+                headers: { 'Retry-After': '1' },
+                json: { message: 'Too Many Attempts.' },
+            });
+
+            return;
+        }
+
+        await route.continue();
+    });
+
+    await startByTyping(page, 'paint the fence');
+    await page.getByTestId('stop').click();
+    await startByTyping(page, 'water the plants');
+    await expect.poll(() => refused, { timeout: 15_000 }).toBe(2);
+    await expect.poll(() => waiting(page), { timeout: 30_000 }).toBe(0);
+
+    await page.goto('/history');
+    const rows = page.getByTestId('stint-row');
+    await expect(rows.filter({ hasText: 'Paint the fence' })).toHaveCount(1);
+    await expect(rows.filter({ hasText: 'Water the plants' })).toHaveAttribute(
+        'data-running',
+        'true',
+    );
+});
+
 test('opening Stint offline says so, and opens it when the connection is back', async ({
     page,
     context,

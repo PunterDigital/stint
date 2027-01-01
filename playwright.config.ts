@@ -24,6 +24,7 @@ const appEnv = {
     LOG_CHANNEL: 'single',
     INERTIA_SSR_ENABLED: 'false',
     REGISTRATION_OPEN: 'false',
+    DATA_PER_MINUTE: '3000',
 };
 
 export default defineConfig({

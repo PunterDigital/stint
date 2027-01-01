@@ -78,6 +78,10 @@ JSON shapes are the types in `resources/js/stint/types.ts`. Errors are 422 `{mes
 `StintState.earlier` is the last finished stint that started before today: just after midnight it's
 the one that a new start took over from.
 
+`StintState.today` has the newest 500 stints at most. An account has 300 tags at most: after that, new
+tags are left out and the stint is saved without them. `/data` takes 300 requests a minute per account;
+after a 429 the app keeps its changes and sends them later. The export: ten a minute.
+
 Every signed-in Inertia page also gets the state as the shared prop `stint`.
 Pages: `/` (`Timer.vue`, name `home`), `/history` (`History.vue`, name `history.index`),
 `/history/export` (CSV, name `history.export`), `/settings/*`.
@@ -94,7 +98,7 @@ For an iPhone or Mac Shortcuts widget, an Android HTTP button, or a script. Ever
 | `POST /api/toggle`                                       | Stops what runs; otherwise restarts the last task                                                       |
 | `GET /api/now`                                           | `{message, running, title, tags, color, started_at, elapsed_seconds, planned_minutes, typical_seconds}` |
 
-60 requests a minute per token. Tokens are made in Settings → Widgets, shown once, at most 10.
+60 requests a minute per token, and 1000 starts and stops a day per account. Tokens are made in Settings → Widgets, shown once, at most 10.
 A new password removes them.
 
 ## Accounts

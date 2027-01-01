@@ -182,4 +182,20 @@ class WidgetApiTest extends TestCase
         $this->token = $this->user->createToken('iPad', ['widget'])->plainTextToken;
         $this->send('GET', 'now')->assertOk();
     }
+
+    public function test_starts_and_stops_have_a_daily_limit_for_the_account_and_asking_does_not(): void
+    {
+        config(['stint.limits.widget_changes_per_day' => 3]);
+
+        foreach (['toggle', 'stop', 'toggle'] as $path) {
+            $this->send('POST', $path)->assertOk();
+        }
+        $this->token = $this->user->createToken('iPad', ['widget'])->plainTextToken;
+        $this->travel(2)->minutes();
+        $this->send('POST', 'stop')->assertTooManyRequests()->assertJsonPath('message', 'That was a lot for one day. Use Stint itself, or try again later.');
+        $this->send('GET', 'now')->assertOk();
+
+        $this->travel(1)->days();
+        $this->send('POST', 'stop')->assertOk();
+    }
 }

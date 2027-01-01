@@ -15,10 +15,10 @@ Route::get('version', VersionController::class)->withoutMiddleware('web')->name(
 Route::middleware('auth')->group(function () {
     Route::get('/', [PageController::class, 'timer'])->name('home');
     Route::get('history', [PageController::class, 'history'])->name('history.index');
-    Route::get('history/export', ExportController::class)->name('history.export');
+    Route::get('history/export', ExportController::class)->middleware('throttle:export')->name('history.export');
 
     // JSON for the app itself (docs/SPEC.md). The widget API is in routes/api.php.
-    Route::prefix('data')->name('data.')->group(function () {
+    Route::prefix('data')->middleware('throttle:data')->name('data.')->group(function () {
         Route::get('state', StateController::class)->name('state');
         Route::get('stints', [StintController::class, 'index'])->name('stints.index');
         Route::post('stints', [StintController::class, 'store'])->name('stints.store');
