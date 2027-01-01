@@ -1,5 +1,6 @@
 <?php
 
+use App\Auth\CurrentPasswordLimit;
 use App\Auth\PasskeyOrigins;
 use Laravel\Fortify\Features;
 
@@ -119,6 +120,7 @@ return [
         'login' => 'login',
         'two-factor' => 'two-factor',
         'passkeys' => 'passkeys',
+        'confirm-password' => CurrentPasswordLimit::NAME,
     ],
 
     /*

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Auth\TooManyAttempts;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -9,8 +10,9 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Fortify's sign-up and "forgot password" routes have no limiter of their own. Limits are per
- * IP (config/stint.php); going over shows the form's email error instead of a bare 429 page.
+ * Fortify's sign-up, "forgot password" and "new password" routes have no limiter of their
+ * own. Limits are per IP (config/stint.php); going over shows the form's email error instead of a
+ * bare 429 page.
  */
 class ThrottleAccountRequests
 {
@@ -29,6 +31,7 @@ class ThrottleAccountRequests
         [$max, $seconds] = match (true) {
             $request->routeIs('register.store') => [config()->integer('stint.limits.sign_ups_per_hour'), 3600],
             $request->routeIs('password.email') => [config()->integer('stint.limits.password_resets_per_minute'), 60],
+            $request->routeIs('password.update') => [config()->integer('stint.limits.new_passwords_per_minute'), 60],
             default => [null, 0],
         };
 
@@ -39,11 +42,7 @@ class ThrottleAccountRequests
         $key = 'account|'.$request->route()?->getName().'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($key, $max)) {
-            $minutes = max(1, (int) ceil(RateLimiter::availableIn($key) / 60));
-
-            throw ValidationException::withMessages([
-                'email' => "Too many attempts. Try again in {$minutes} min.",
-            ]);
+            throw ValidationException::withMessages(['email' => TooManyAttempts::message(RateLimiter::availableIn($key))]);
         }
 
         RateLimiter::hit($key, $seconds);

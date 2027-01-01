@@ -95,6 +95,16 @@ For an iPhone or Mac Shortcuts widget, an Android HTTP button, or a script. Ever
 | `GET /api/now`                                           | `{message, running, title, tags, color, started_at, elapsed_seconds, planned_minutes, typical_seconds}` |
 
 60 requests a minute per token. Tokens are made in Settings → Widgets, shown once, at most 10.
+A new password removes them.
+
+## Accounts
+
+- Forms that ask for the current password (new address, new password, delete, "is it you?") share six tries a
+  minute per account. New passwords through an emailed link: five a minute per IP address.
+- A link that doesn't work gets one answer, whatever the reason. Links end with the address they were sent to,
+  and old ones are cleared daily (`auth:clear-resets`, needs the scheduler).
+- The app answers only on the hosts in `config/stint.php`, APP_URL's and localhost.
+- The browser's history is encrypted; logging out or deleting the account starts a new one.
 
 ## Screens
 
