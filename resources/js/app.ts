@@ -3,6 +3,7 @@ import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
+import { keepAddressRight } from '@/lib/addressBar';
 import { initializeFlashToast } from '@/lib/flashToast';
 import { initPwa } from '@/stint/pwa';
 
@@ -39,6 +40,8 @@ initializeTheme();
 
 // This will listen for flash toast data from the server...
 initializeFlashToast();
+
+keepAddressRight();
 
 // Service worker, install offer, status bar colour, 'no connection' message.
 initPwa();
