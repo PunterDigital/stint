@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Auth\AccountMail;
 use App\Auth\Credentials;
 use App\Auth\SecurityLog;
 use App\Http\Controllers\Controller;
@@ -59,6 +60,7 @@ class SecurityController extends Controller
     {
         Credentials::changePassword($request->user(), $request->string('password')->toString());
         SecurityLog::write('password changed', $request->user());
+        AccountMail::passwordChanged($request->user());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Password updated.')]);
 

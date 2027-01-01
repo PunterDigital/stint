@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Auth\AccountMail;
 use App\Auth\SecurityLog;
 use App\Auth\UnusedTokens;
 use Carbon\CarbonImmutable;
@@ -35,6 +36,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureRateLimiting();
 
         SecurityLog::listen();
+        AccountMail::listen();
 
         // Also refused here, so the rule holds on a server where the daily clean-up doesn't run.
         Sanctum::authenticateAccessTokensUsing(
